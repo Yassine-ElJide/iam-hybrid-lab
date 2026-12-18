@@ -15,8 +15,8 @@ Lab isole, a usage pedagogique uniquement. Aucune donnee reelle, aucun secret re
 | Couche | Briques | Statut |
 |---|---|---|
 | Annuaire central | AD DS (1 DC, DC-02 a venir), DNS, GPO | En cours |
-| Synchronisation | Entra Connect / Cloud Sync | Planifie |
-| Identite cloud | Entra ID (tenant d'essai) | Planifie |
+| Synchronisation | Entra Connect / Cloud Sync | En cours (PHS operationnel) |
+| Identite cloud | Entra ID (tenant gratuit) | En cours |
 | Federation applicative | Keycloak (SSO SAML/OIDC) | Planifie |
 | Acces a privileges | Bastion PAM | Planifie |
 | Gouvernance | midPoint / Entra ID Governance | Planifie |
@@ -51,10 +51,12 @@ Lab isole, a usage pedagogique uniquement. Aucune donnee reelle, aucun secret re
 - [x] Jonction WST-01 au domaine + test de connexion utilisateur Tier2
 - [x] Premiere attaque documentee : enumeration LDAP authentifiee (quoi/comment/detection/correction)
 - [x] Premier rapport PingCastle (baseline : 55/100, plan de remediation priorise)
-- [ ] Test de delegation GG-Tier2-HelpDesk (preuve positive + negative) - en pause
-- [ ] Remediation PingCastle (corrections rapides, puis GPO)
-- [ ] DC-02 + replication
-- [ ] GPO de durcissement (mot de passe, LAPS, Protected Users, restriction de login par tier)
+- [x] Test de delegation GG-Tier2-HelpDesk (preuve positive + negative)
+- [x] Remediation PingCastle (LAPS, durcissement NTLM) - score 55 -> 30/100
+- [x] DC-02 + replication multi-maitre + test de bascule
+- [x] Tenant Entra ID + serveur Entra Connect (ENTRA-01) + synchronisation PHS reussie
+- [ ] GPO de durcissement restantes (mot de passe, Protected Users, restriction de login par tier)
+- [ ] Filtrage par OU de la synchronisation Entra Connect
 
 L'historique des commits reflete l'avancement reel, jour par jour.
 
