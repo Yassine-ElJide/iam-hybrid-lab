@@ -17,7 +17,7 @@ Lab isole, a usage pedagogique uniquement. Aucune donnee reelle, aucun secret re
 | Annuaire central | AD DS (1 DC, DC-02 a venir), DNS, GPO | En cours |
 | Synchronisation | Entra Connect / Cloud Sync | En cours (PHS operationnel) |
 | Identite cloud | Entra ID (tenant gratuit) | En cours |
-| Federation applicative | Keycloak (SSO SAML/OIDC) | Planifie |
+| Federation applicative | Keycloak (SSO SAML/OIDC) | En cours (broker OIDC Entra ID operationnel) |
 | Acces a privileges | Bastion PAM | Planifie |
 | Gouvernance | midPoint / Entra ID Governance | Planifie |
 | PKI | AD CS / step-ca | Planifie |
@@ -32,7 +32,7 @@ Lab isole, a usage pedagogique uniquement. Aucune donnee reelle, aucun secret re
 | [02-postes/](02-postes/) | Jonction au domaine, tiering des postes |
 | [03-attaque-ad/](03-attaque-ad/) | Scripts et preuves des attaques AD |
 | [04-entra-hybride/](04-entra-hybride/) | Conditional Access, PIM, synchronisation |
-| [05-keycloak-sso/](05-keycloak-sso/) | Realm, configuration, app de test |
+| [05-keycloak-sso/](05-keycloak-sso/) | Docker, realm, broker OIDC Entra ID, incidents |
 | [06-pam/](06-pam/) | Configuration du bastion |
 | [07-iga/](07-iga/) | Cycle JML, revues d'acces |
 | [08-pki-soc/](08-pki-soc/) | PKI, regles de detection |
@@ -55,6 +55,7 @@ Lab isole, a usage pedagogique uniquement. Aucune donnee reelle, aucun secret re
 - [x] Remediation PingCastle (LAPS, durcissement NTLM) - score 55 -> 30/100
 - [x] DC-02 + replication multi-maitre + test de bascule
 - [x] Tenant Entra ID + serveur Entra Connect (ENTRA-01) + synchronisation PHS reussie
+- [x] Keycloak deploye sur LINUX01 (Docker) + broker OIDC vers Entra ID operationnel
 - [ ] GPO de durcissement restantes (mot de passe, Protected Users, restriction de login par tier)
 - [ ] Filtrage par OU de la synchronisation Entra Connect
 
