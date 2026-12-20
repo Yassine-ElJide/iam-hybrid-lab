@@ -4,25 +4,25 @@
 
 VMware Workstation Pro (licence gratuite usage personnel, v17.5+).
 
-## Reseau
+## Réseau
 
-- Type : reseau isole Hote uniquement (VMware), pas de pont, pas de NAT direct sur les cartes isolees
+- Type : réseau isolé Hôte uniquement (VMware), pas de pont, pas de NAT direct sur les cartes isolées
 - Plage : 192.168.100.0/24
-- Chaque VM dispose en plus d'une seconde carte en NAT (VMnet8) pour les mises a jour Windows et le telechargement d'outils. Le service DNS Server (une fois installe sur DC-01) est restreint a ecouter uniquement sur l'interface isolee.
+- Chaque VM dispose en plus d'une seconde carte en NAT (VMnet8) pour les mises à jour Windows et le téléchargement d'outils. Le service DNS Server (une fois installé sur DC-01) est restreint à écouter uniquement sur l'interface isolée.
 
 ## Plan d'adressage
 
-| VM | Role | OS | IP (isole) |
+| VM | Rôle | OS | IP (isolé) |
 |---|---|---|---|
-| DC-01 | Controleur de domaine | Windows Server 2022 | 192.168.100.10 |
+| DC-01 | Contrôleur de domaine | Windows Server 2022 | 192.168.100.10 |
 | WST-01 | Poste utilisateur | Windows 11 Pro | 192.168.100.30 |
 
-## Decisions et deviations par rapport au plan initial
+## Décisions et déviations par rapport au plan initial
 
-- Sous-reseau choisi : 192.168.100.0/24 (au lieu de 192.168.50.0/24 initialement envisage).
-- Convention de nommage : <role>-<numero> avec tiret (DC-01, WST-01).
-- Deux cartes reseau par VM plutot qu'une bascule manuelle : une isolee (lab), une NAT (mises a jour). Choix pragmatique de lab, documente comme tel.
+- Sous-réseau choisi : 192.168.100.0/24 (au lieu de 192.168.50.0/24 initialement envisagé).
+- Convention de nommage : <rôle>-<numéro> avec tiret (DC-01, WST-01).
+- Deux cartes réseau par VM plutôt qu'une bascule manuelle : une isolée (lab), une NAT (mises à jour). Choix pragmatique de lab, documenté comme tel.
 
-## Incident resolu
+## Incident résolu
 
-Le ping croise entre DC-01 et WST-01 echouait initialement malgre une configuration IP correcte. Cause : le pare-feu Windows bloque les requetes ICMPv4 Echo Request entrantes par defaut. Resolu par l'ajout d'une regle dediee (voir captures dans 01-ad-core/captures/).
+Le ping croisé entre DC-01 et WST-01 échouait initialement malgré une configuration IP correcte. Cause : le pare-feu Windows bloque les requêtes ICMPv4 Echo Request entrantes par défaut. Résolu par l'ajout d'une règle dédiée (voir captures dans 01-ad-core/captures/).

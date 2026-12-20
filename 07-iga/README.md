@@ -1,7 +1,7 @@
 # 07 - IGA
 
-Statut : planifie (phase 9 du calendrier, semaines 18-20).
+Statut : planifié (phase 9 du calendrier, semaines 18-20).
 
-Contenu prevu : midPoint ou Entra ID Governance, cycle joiner/mover/leaver complet, revue d'acces periodique simulee avec retraits de droits traces.
+Contenu prévu : midPoint ou Entra ID Governance, cycle joiner/mover/leaver complet, revue d'accès périodique simulée avec retraits de droits tracés.
 
-Contenu ajoute au fur et a mesure de l'avancement reel du lab.
+Contenu ajouté au fur et à mesure de l'avancement réel du lab.

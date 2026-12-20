@@ -1,74 +1,74 @@
-# Groupes de securite par tier et delegation
+# Groupes de sécurité par tier et délégation
 
-[Retour a l'index 01-ad-core](../README.md)
+[Retour à l'index 01-ad-core](../README.md)
 
-### Groupes de securite par tier et premiere delegation
+### Groupes de sécurité par tier et première délégation
 
-**Le probleme que ca resout.** On vient de mettre `adm-yelj` directement dans `Admins du domaine` - correct pour un compte Tier0, c'est sa raison d'etre. Mais si chaque besoin d'administration (meme mineur, comme reinitialiser un mot de passe) passe par un ajout a Domain Admins, on retombe dans le piege demontre par l'attaque LDAP du module 03 : plus il y a de comptes a privilege large, plus la surface d'attaque est grosse. Le principe de delegation AD : un besoin specifique ne necessite pas un privilege large, on scope le droit exactement a ce qui est necessaire, sur l'OU necessaire.
+**Le problème que ça résout.** On vient de mettre `adm-yelj` directement dans `Admins du domaine` - correct pour un compte Tier0, c'est sa raison d'être. Mais si chaque besoin d'administration (même mineur, comme réinitialiser un mot de passe) passe par un ajout à Domain Admins, on retombe dans le piège démontré par l'attaque LDAP du module 03 : plus il y a de comptes à privilège large, plus la surface d'attaque est grosse. Le principe de délégation AD : un besoin spécifique ne nécessite pas un privilège large, on scope le droit exactement à ce qui est nécessaire, sur l'OU nécessaire.
 
-**Design retenu**, en s'appuyant sur les sous-OU `Groupes` deja presentes dans chaque tier :
-- `GG-Tier1-ServerAdmins` (dans `OU=Groupes,OU=Tier1`) : reserve pour l'administration des futurs serveurs Tier1 (DC-02, etc.), pas encore delegue.
-- `GG-Tier2-HelpDesk` (dans `OU=Groupes,OU=Tier2`) : delegation reelle et testee - reset mot de passe + deverrouillage de compte, **uniquement sur `OU=Utilisateurs,OU=Tier2`**.
+**Design retenu**, en s'appuyant sur les sous-OU `Groupes` déjà présentes dans chaque tier :
+- `GG-Tier1-ServerAdmins` (dans `OU=Groupes,OU=Tier1`) : réservé pour l'administration des futurs serveurs Tier1 (DC-02, etc.), pas encore délégué.
+- `GG-Tier2-HelpDesk` (dans `OU=Groupes,OU=Tier2`) : délégation réelle et testée - reset mot de passe + déverrouillage de compte, **uniquement sur `OU=Utilisateurs,OU=Tier2`**.
 
-Tier0 n'a pas besoin d'un groupe supplementaire : `Admins du domaine` est deja le groupe de controle de Tier0.
+Tier0 n'a pas besoin d'un groupe supplémentaire : `Admins du domaine` est déjà le groupe de contrôle de Tier0.
 
 Script idempotent : [scripts/create-tier-groups.ps1](../scripts/create-tier-groups.ps1).
 
-![Creation des groupes GG-Tier1-ServerAdmins et GG-Tier2-HelpDesk](../captures/preuve-creation-groupes-tier1-tier2.png)
+![Création des groupes GG-Tier1-ServerAdmins et GG-Tier2-HelpDesk](../captures/preuve-creation-groupes-tier1-tier2.png)
 
-**Delegation via `dsacls`.** `dsacls` lit et modifie directement le descripteur de securite (ACL) d'un objet AD - l'equivalent en ligne de commande de l'onglet Securite/Avance dans ADUC. Trois droits accordes, volontairement granulaires plutot qu'un `GenericWrite` qui ouvrirait trop de portes :
+**Délégation via `dsacls`.** `dsacls` lit et modifie directement le descripteur de sécurité (ACL) d'un objet AD - l'équivalent en ligne de commande de l'onglet Sécurité/Avancé dans ADUC. Trois droits accordés, volontairement granulaires plutôt qu'un `GenericWrite` qui ouvrirait trop de portes :
 
 ```powershell
 $ouTier2Users = "OU=Utilisateurs,OU=Tier2,$((Get-ADDomain).DistinguishedName)"
 
-dsacls $ouTier2Users /I:S /G "LAB\GG-Tier2-HelpDesk:CA;Reset Password"   # droit etendu de reinitialiser le mot de passe
-dsacls $ouTier2Users /I:S /G "LAB\GG-Tier2-HelpDesk:WP;lockoutTime"     # ecriture de l'attribut qui deverrouille un compte
-dsacls $ouTier2Users /I:S /G "LAB\GG-Tier2-HelpDesk:WP;pwdLastSet"      # ecriture de l'attribut qui force le changement de mdp a la prochaine connexion
+dsacls $ouTier2Users /I:S /G "LAB\GG-Tier2-HelpDesk:CA;Reset Password"   # droit étendu de réinitialiser le mot de passe
+dsacls $ouTier2Users /I:S /G "LAB\GG-Tier2-HelpDesk:WP;lockoutTime"     # écriture de l'attribut qui déverrouille un compte
+dsacls $ouTier2Users /I:S /G "LAB\GG-Tier2-HelpDesk:WP;pwdLastSet"      # écriture de l'attribut qui force le changement de mdp à la prochaine connexion
 ```
 
-`/I:S` = l'autorisation s'applique aux sous-objets (les utilisateurs de l'OU), pas seulement a l'OU elle-meme. `CA` = Control Access Right (droit etendu). `WP` = Write Property (ecriture d'un attribut precis).
+`/I:S` = l'autorisation s'applique aux sous-objets (les utilisateurs de l'OU), pas seulement à l'OU elle-même. `CA` = Control Access Right (droit étendu). `WP` = Write Property (écriture d'un attribut précis).
 
-Point important a noter sur la sortie de `dsacls` : la commande n'affiche pas seulement le droit qu'on vient d'ajouter, elle reaffiche **toute l'ACL existante de l'objet**, entrees par defaut comprises (Domain Admins, SYSTEM, Enterprise Admins, Account Operators, etc.). Rien d'anormal - c'est le comportement normal de l'outil. On y retrouve d'ailleurs une ligne qui fait echo direct a l'attaque du module 03 : `Autorise Utilisateurs authentifies : READ PERMISSIONS, LIST CONTENTS, READ PROPERTY, LIST OBJECT` - exactement le droit par defaut qu'on a exploite avec `ldapsearch`.
+Point important à noter sur la sortie de `dsacls` : la commande n'affiche pas seulement le droit qu'on vient d'ajouter, elle réaffiche **toute l'ACL existante de l'objet**, entrées par défaut comprises (Domain Admins, SYSTEM, Enterprise Admins, Account Operators, etc.). Rien d'anormal - c'est le comportement normal de l'outil. On y retrouve d'ailleurs une ligne qui fait écho direct à l'attaque du module 03 : `Autorisé Utilisateurs authentifiés : READ PERMISSIONS, LIST CONTENTS, READ PROPERTY, LIST OBJECT` - exactement le droit par défaut qu'on a exploité avec `ldapsearch`.
 
-![Sortie complete de dsacls apres ajout de la delegation](../captures/preuve-dsacls-delegation-ajoutee.png)
+![Sortie complète de dsacls après ajout de la délégation](../captures/preuve-dsacls-delegation-ajoutee.png)
 
-Verification ciblee (plus lisible qu'un dump complet) :
+Vérification ciblée (plus lisible qu'un dump complet) :
 
 ```powershell
 dsacls $ouTier2Users | Select-String "GG-Tier2-HelpDesk"
 ```
 
-![Les 3 delegations confirmees pour GG-Tier2-HelpDesk](../captures/preuve-dsacls-delegation-confirmee-filtree.png)
+![Les 3 délégations confirmées pour GG-Tier2-HelpDesk](../captures/preuve-dsacls-delegation-confirmee-filtree.png)
 
-### Preuve de fonctionnement : test positif + tests negatifs
+### Preuve de fonctionnement : test positif + tests négatifs
 
-**Protocole.** Un compte `test-helpdesk`, membre uniquement de `GG-Tier2-HelpDesk` (pas de `adm-yelj`, pour ne pas violer le tiering en testant un compte Tier0 sur un poste Tier2), connecte sur **WST-01** avec une session PowerShell non elevee. Les droits delegues via AD sont independants des droits locaux de la machine : pas besoin d'etre administrateur du poste pour que la delegation AD fonctionne.
+**Protocole.** Un compte `test-helpdesk`, membre uniquement de `GG-Tier2-HelpDesk` (pas de `adm-yelj`, pour ne pas violer le tiering en testant un compte Tier0 sur un poste Tier2), connecté sur **WST-01** avec une session PowerShell non élevée. Les droits délégués via AD sont indépendants des droits locaux de la machine : pas besoin d'être administrateur du poste pour que la délégation AD fonctionne.
 
-Trois commandes, un seul objectif : prouver que la delegation fait *exactement* ce qu'on a autorise, ni plus ni moins.
+Trois commandes, un seul objectif : prouver que la délégation fait *exactement* ce qu'on a autorisé, ni plus ni moins.
 
 ```powershell
 Import-Module ActiveDirectory
 
-# Test positif : amartin est dans OU=Utilisateurs,OU=Tier2 -> dans le perimetre delegue
+# Test positif : amartin est dans OU=Utilisateurs,OU=Tier2 -> dans le périmètre délégué
 Set-ADAccountPassword -Identity amartin -Reset -NewPassword (ConvertTo-SecureString "Nouveau2026!" -AsPlainText -Force)
 
-# Test negatif #1 : svc-backup est hors perimetre (pas dans l'OU Tier2 deleguee)
+# Test négatif #1 : svc-backup est hors périmètre (pas dans l'OU Tier2 déléguée)
 Set-ADAccountPassword -Identity svc-backup -Reset -NewPassword (ConvertTo-SecureString "Nouveau2026!" -AsPlainText -Force)
 
-# Test negatif #2 : tentative d'auto-elevation de privileges
+# Test négatif #2 : tentative d'auto-élévation de privilèges
 Add-ADGroupMember -Identity "Admins du domaine" -Members test-helpdesk
 ```
 
-**Resultat :**
+**Résultat :**
 
-| Test | Attendu | Observe |
+| Test | Attendu | Observé |
 |---|---|---|
-| Reset mot de passe sur `amartin` (Tier2, dans le perimetre) | Succes | Succes, aucune erreur |
-| Reset mot de passe sur `svc-backup` (hors perimetre) | Echec | `Acces refuse` - `UnauthorizedAccessException` |
-| Auto-ajout a `Admins du domaine` | Echec | `Droits d'acces insuffisants` - `ADException` |
+| Reset mot de passe sur `amartin` (Tier2, dans le périmètre) | Succès | Succès, aucune erreur |
+| Reset mot de passe sur `svc-backup` (hors périmètre) | Échec | `Accès refusé` - `UnauthorizedAccessException` |
+| Auto-ajout à `Admins du domaine` | Échec | `Droits d'accès insuffisants` - `ADException` |
 
-![Test positif et tests negatifs de la delegation GG-Tier2-HelpDesk depuis WST-01](../captures/preuve-delegation-tier2-helpdesk-tests.png)
+![Test positif et tests négatifs de la délégation GG-Tier2-HelpDesk depuis WST-01](../captures/preuve-delegation-tier2-helpdesk-tests.png)
 
-**Pourquoi c'est la preuve qui compte.** N'importe qui peut accorder un droit et constater qu'il fonctionne - le vrai test d'une delegation en moindre privilege, c'est de prouver qu'elle ne deborde pas. Le test negatif #1 confirme que le scope (`OU=Utilisateurs,OU=Tier2` uniquement) est respecte. Le test negatif #2 confirme qu'aucun des 3 droits accordes (`Reset Password`, ecriture de `lockoutTime`, ecriture de `pwdLastSet`) ne permet, meme indirectement, une elevation vers un groupe privilegie. C'est la demonstration concrete de ce que l'attaque LDAP du module 03 rend necessaire : moins un compte a de droits larges, moins il represente de risque en cas de compromission.
+**Pourquoi c'est la preuve qui compte.** N'importe qui peut accorder un droit et constater qu'il fonctionne - le vrai test d'une délégation en moindre privilège, c'est de prouver qu'elle ne déborde pas. Le test négatif #1 confirme que le scope (`OU=Utilisateurs,OU=Tier2` uniquement) est respecté. Le test négatif #2 confirme qu'aucun des 3 droits accordés (`Reset Password`, écriture de `lockoutTime`, écriture de `pwdLastSet`) ne permet, même indirectement, une élévation vers un groupe privilégié. C'est la démonstration concrète de ce que l'attaque LDAP du module 03 rend nécessaire : moins un compte a de droits larges, moins il représente de risque en cas de compromission.
 
-Le test de delegation `GG-Tier2-HelpDesk` est donc clos : positif et negatifs tous deux confirmes.
+Le test de délégation `GG-Tier2-HelpDesk` est donc clos : positif et négatifs tous deux confirmés.
