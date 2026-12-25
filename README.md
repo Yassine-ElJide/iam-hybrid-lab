@@ -2,7 +2,7 @@
 
 Un environnement d'identité hybride construit, attaqué et défendu couche par couche - AD on-premise, Entra ID, Keycloak, PAM, IGA, PKI, SOC - avec preuves à l'appui.
 
-**Statut : en cours - Phase 1 (socle AD)**
+**Statut : arrêté le 2026-12-25.** Le lab s'arrête à l'état décrit ci-dessous : socle AD construit et attaqué/défendu, synchronisation Entra ID opérationnelle, fédération Keycloak en place. Les modules PAM, IGA, PKI/SOC et PRA n'ont pas été commencés.
 
 ## Pourquoi ce lab
 
@@ -14,14 +14,14 @@ Lab isolé, à usage pédagogique uniquement. Aucune donnée réelle, aucun secr
 
 | Couche | Briques | Statut |
 |---|---|---|
-| Annuaire central | AD DS (1 DC, DC-02 à venir), DNS, GPO | En cours |
-| Synchronisation | Entra Connect / Cloud Sync | En cours (PHS opérationnel) |
-| Identité cloud | Entra ID (tenant gratuit) | En cours |
-| Fédération applicative | Keycloak (SSO SAML/OIDC) | En cours (broker OIDC Entra ID opérationnel) |
-| Accès à privilèges | Bastion PAM | Planifié |
-| Gouvernance | midPoint / Entra ID Governance | Planifié |
-| PKI | AD CS / step-ca | Planifié |
-| Supervision / SOC | Wazuh, Sysmon | Planifié |
+| Annuaire central | AD DS (DC-01 + DC-02), DNS, GPO | Construit et testé (réplication, tolérance de panne) |
+| Synchronisation | Entra Connect / Cloud Sync | Opérationnel (PHS) |
+| Identité cloud | Entra ID (tenant gratuit) | Opérationnel |
+| Fédération applicative | Keycloak (SSO SAML/OIDC) | Opérationnel (broker OIDC Entra ID) |
+| Accès à privilèges | Bastion PAM | Non commencé - lab arrêté avant cette phase |
+| Gouvernance | midPoint / Entra ID Governance | Non commencé - lab arrêté avant cette phase |
+| PKI | AD CS / step-ca | Non commencé - lab arrêté avant cette phase |
+| Supervision / SOC | Wazuh, Sysmon | Non commencé - lab arrêté avant cette phase |
 
 ## Structure du dépôt
 
@@ -56,10 +56,15 @@ Lab isolé, à usage pédagogique uniquement. Aucune donnée réelle, aucun secr
 - [x] DC-02 + réplication multi-maître + test de bascule
 - [x] Tenant Entra ID + serveur Entra Connect (ENTRA-01) + synchronisation PHS réussie
 - [x] Keycloak déployé sur LINUX01 (Docker) + broker OIDC vers Entra ID opérationnel
-- [ ] GPO de durcissement restantes (mot de passe, Protected Users, restriction de login par tier)
-- [ ] Filtrage par OU de la synchronisation Entra Connect
+- [ ] GPO de durcissement restantes (mot de passe, Protected Users, restriction de login par tier) - non réalisé, lab arrêté ici
+- [ ] Filtrage par OU de la synchronisation Entra Connect - non réalisé, lab arrêté ici
+- [ ] Modules PAM, IGA, PKI/SOC, PRA - non commencés, lab arrêté avant cette phase
 
 L'historique des commits reflète l'avancement réel, jour par jour.
+
+## Fin du lab
+
+Ce lab s'arrête volontairement à cet état le 2026-12-25. Il couvre un cycle complet construire -> attaquer -> défendre -> documenter sur le socle AD/Entra/Keycloak (voir [03-attaque-ad](03-attaque-ad/) et [matrice-attaque-defense.md](matrice-attaque-defense.md) pour le détail des attaques menées et des correctifs appliqués). Les modules restants de l'architecture cible (PAM, IGA, PKI/SOC, PRA) n'ont pas été construits.
 
 ## À propos
 
