@@ -50,7 +50,3 @@ Lab isolé, à usage pédagogique uniquement. Aucune donnée réelle, aucun secr
 - [x] Keycloak déployé sur LINUX01 (Docker) + broker OIDC vers Entra ID opérationnel
 
 L'historique des commits reflète l'avancement réel, jour par jour.
-
-## À propos
-
-Yassine El Jide - ingénieur réseau/sécurité, en montée en compétence AD/IAM (SC-300 en préparation). Ce lab accompagne ma recherche d'un poste d'expert AD/IAM.
